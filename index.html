@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кофейня «Зерно»</title>
+<style>
+:root{
+  --bg:#faf6f0; --card:#ffffff; --text:#2b1d14; --muted:#7a6656;
+  --accent:#b5651d; --accent-d:#8f4e14; --line:#eadfd2; --ok:#2e7d32; --bad:#c62828;
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#1b1410; --card:#271d17; --text:#f3e9df; --muted:#b9a392; --accent:#e08a3c; --accent-d:#f0a45f; --line:#3a2c23; }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;-webkit-text-size-adjust:100%}
+img,svg{max-width:100%}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px}
+.logo{font-weight:800;font-size:1.2rem;letter-spacing:.3px}
+.logo span{color:var(--accent)}
+nav{display:flex;gap:6px}
+nav a{padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--text);font-weight:600;font-size:.95rem}
+nav a.active{background:var(--accent);color:#fff}
+.cart-badge{background:var(--text);color:var(--bg);border-radius:999px;font-size:.75rem;padding:1px 7px;margin-left:4px}
+
+/* pages */
+.page{display:none;padding-bottom:60px}
+.page.active{display:block}
+section{padding-top:36px}
+h1{font-size:clamp(1.9rem,6vw,3.2rem);line-height:1.1}
+h2{font-size:clamp(1.4rem,4vw,2rem);margin-bottom:6px}
+.sub{color:var(--muted);margin-bottom:18px}
+
+/* hero */
+.hero{display:grid;gap:24px;align-items:center;padding-top:28px}
+.hero p{color:var(--muted);margin:12px 0 18px;max-width:46ch}
+.hero svg{width:100%;height:auto;border-radius:var(--radius)}
+.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:12px 20px;font-weight:700;cursor:pointer;text-decoration:none;min-height:44px}
+.btn:hover{background:var(--accent-d)}
+.btn.ghost{background:transparent;color:var(--text);border:2px solid var(--line);margin-left:6px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+@media(min-width:800px){.hero{grid-template-columns:1.1fr 1fr}}
+
+/* gallery */
+.gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tile{aspect-ratio:4/3;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.35)}
+.tile b{font-size:3rem;line-height:1;margin-bottom:6px}
+@media(min-width:800px){.gallery{grid-template-columns:repeat(4,1fr)}}
+
+/* menu */
+.menu{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:700px){.menu{grid-template-columns:1fr 1fr}}
+@media(min-width:1000px){.menu{grid-template-columns:repeat(3,1fr)}}
+.item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px}
+.item .ico{font-size:2rem;width:52px;height:52px;border-radius:12px;background:var(--bg);display:flex;align-items:center;justify-content:center;flex:none}
+.item .info{flex:1;min-width:0}
+.item .name{font-weight:700}
+.item .desc{color:var(--muted);font-size:.85rem}
+.price{font-weight:800;white-space:nowrap}
+.add{background:var(--accent);color:#fff;border:0;border-radius:10px;min-width:44px;min-height:44px;font-size:1.3rem;cursor:pointer}
+.add:active{transform:scale(.95)}
+
+/* booking */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.book{display:grid;gap:16px}
+@media(min-width:850px){.book{grid-template-columns:1.2fr 1fr}}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}
+input,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);min-height:44px}
+.floor{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:6px}
+.table{aspect-ratio:1;border-radius:14px;border:2px solid var(--line);background:var(--bg);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;padding:0}
+.table small{font-weight:500;color:var(--muted)}
+.table.round{border-radius:50%}
+.table.taken{background:repeating-linear-gradient(45deg,var(--line),var(--line) 6px,transparent 6px,transparent 12px);cursor:not-allowed;opacity:.65}
+.table.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.table.sel small{color:#fff}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-top:10px}
+.msg{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:.92rem;display:none}
+.msg.ok{display:block;background:rgba(46,125,50,.12);color:var(--ok)}
+.msg.err{display:block;background:rgba(198,40,40,.12);color:var(--bad)}
+.mybook{margin-top:12px;font-size:.9rem;color:var(--muted)}
+
+/* cart */
+.shop{display:grid;gap:16px}
+@media(min-width:900px){.shop{grid-template-columns:1.5fr 1fr;align-items:start}.shop .menu{grid-template-columns:1fr 1fr}.cart{position:sticky;top:76px}}
+.line{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.line .n{flex:1;min-width:0}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:1.1rem}
+.sum{display:flex;justify-content:space-between;padding:6px 0;color:var(--muted)}
+.sum.total{color:var(--text);font-weight:800;font-size:1.15rem;border-top:2px solid var(--line);margin-top:6px;padding-top:10px}
+.empty{color:var(--muted);padding:16px 0;text-align:center}
+.mobile-cart{position:fixed;left:12px;right:12px;bottom:12px;z-index:15;display:none}
+.mobile-cart .btn{width:100%;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+@media(max-width:899px){.mobile-cart.show{display:block}}
+
+footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;padding:24px 16px 90px;font-size:.88rem;margin-top:20px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <div class="logo">☕ Зерно<span>.</span></div>
+    <nav>
+      <a href="#home" data-page="home">Кофейня</a>
+      <a href="#delivery" data-page="delivery">Доставка <span class="cart-badge" id="badge">0</span></a>
+    </nav>
+  </div>
+</header>
+
+<!-- ========== СТРАНИЦА 1: КОФЕЙНЯ ========== -->
+<main class="page" id="page-home">
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1>Уютный кофе<br>рядом с вами</h1>
+        <p>Свежеобжаренные зёрна, домашняя выпечка и тихие столики у окна. Приходите — или забронируйте столик заранее.</p>
+        <a class="btn" href="#book" onclick="document.getElementById('book').scrollIntoView();return false;">Забронировать столик</a>
+        <a class="btn ghost" href="#delivery">Заказать домой</a>
+      </div>
+      <!-- Иллюстрация кофейни (замените на своё фото: <img src="photo.jpg" alt="...">) -->
+      <svg viewBox="0 0 480 360" role="img" aria-label="Иллюстрация кофейни">
+        <rect width="480" height="360" fill="#f0dcc3"/>
+        <rect x="0" y="260" width="480" height="100" fill="#8a5a36"/>
+        <rect x="40" y="40" width="170" height="150" rx="10" fill="#bfe3f0" stroke="#6b4428" stroke-width="8"/>
+        <line x1="125" y1="40" x2="125" y2="190" stroke="#6b4428" stroke-width="6"/>
+        <line x1="40" y1="115" x2="210" y2="115" stroke="#6b4428" stroke-width="6"/>
+        <rect x="260" y="50" width="170" height="60" rx="8" fill="#3b2619"/>
+        <text x="345" y="90" text-anchor="middle" font-size="30" font-weight="800" fill="#f5d9a8" font-family="Georgia,serif">COFFEE</text>
+        <circle cx="300" cy="150" r="16" fill="#f5d9a8"/><line x1="300" y1="166" x2="300" y2="210" stroke="#6b4428" stroke-width="4"/>
+        <circle cx="390" cy="150" r="16" fill="#f5d9a8"/><line x1="390" y1="166" x2="390" y2="210" stroke="#6b4428" stroke-width="4"/>
+        <rect x="90" y="235" width="300" height="16" rx="8" fill="#5a3a22"/>
+        <rect x="120" y="251" width="10" height="90" fill="#5a3a22"/><rect x="350" y="251" width="10" height="90" fill="#5a3a22"/>
+        <g transform="translate(200,175)">
+          <path d="M0 0h80v30a40 40 0 0 1-40 40a40 40 0 0 1-40-40z" fill="#fff"/>
+          <path d="M80 12h14a14 14 0 0 1 0 28h-14" fill="none" stroke="#fff" stroke-width="8"/>
+          <ellipse cx="40" cy="4" rx="36" ry="6" fill="#6b3f1f"/>
+        </g>
+        <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85">
+          <path d="M225 160c-10-14 10-22 0-38"/><path d="M245 160c-10-14 10-22 0-38"/><path d="M265 160c-10-14 10-22 0-38"/>
+        </g>
+      </svg>
+    </div>
+
+    <section>
+      <h2>Наша кофейня</h2>
+      <p class="sub">Фото можно заменить на свои</p>
+      <div class="gallery">
+        <div class="tile" style="background:linear-gradient(135deg,#c98a4b,#7a4a24)"><b>☕</b>Свежий кофе</div>
+        <div class="tile" style="background:linear-gradient(135deg,#e6b86a,#b5651d)"><b>🥐</b>Выпечка</div>
+        <div class="tile" style="background:linear-gradient(135deg,#7d9a6a,#41603a)"><b>🪴</b>Уютный зал</div>
+        <div class="tile" style="background:linear-gradient(135deg,#a77b9a,#5e3a63)"><b>🍰</b>Десерты</div>
+      </div>
+    </section>
+
+    <section id="menu">
+      <h2>Меню и цены</h2>
+      <p class="sub">Всё готовим на месте</p>
+      <div class="menu" id="menu-view"></div>
+    </section>
+
+    <section id="book">
+      <h2>Забронировать столик</h2>
+      <p class="sub">Выберите дату, время и свободный столик</p>
+      <div class="book">
+        <div class="card">
+          <div class="row">
+            <div><label for="b-date">Дата</label><input type="date" id="b-date"></div>
+            <div><label for="b-time">Время</label><select id="b-time"></select></div>
+          </div>
+          <label>Столики (нажмите на свободный)</label>
+          <div class="floor" id="floor"></div>
+          <div class="legend">
+            <span>⬜ свободен</span><span>🟧 выбран</span><span>▨ занят</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="row">
+            <div><label for="b-name">Имя</label><input id="b-name" placeholder="Ваше имя" autocomplete="name"></div>
+            <div><label for="b-phone">Телефон</label><input id="b-phone" type="tel" placeholder="+992 ..." autocomplete="tel"></div>
+          </div>
+          <div class="row">
+            <div><label for="b-guests">Гостей</label><select id="b-guests"></select></div>
+            <div><label>Выбрано</label><input id="b-chosen" readonly value="—"></div>
+          </div>
+          <button class="btn" id="b-btn" style="width:100%">Забронировать</button>
+          <div class="msg" id="b-msg"></div>
+          <div class="mybook" id="mybook"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ========== СТРАНИЦА 2: ДОСТАВКА ========== -->
+<main class="page" id="page-delivery">
+  <div class="wrap">
+    <section>
+      <h2>Заказать кофе домой</h2>
+      <p class="sub">Выберите напитки — привезём горячими. Бесплатная доставка от <span id="free-from"></span></p>
+      <div class="shop">
+        <div class="menu" id="menu-shop"></div>
+        <div class="card cart" id="cart">
+          <h2 style="font-size:1.2rem">🛒 Корзина</h2>
+          <div id="cart-lines"></div>
+          <div id="cart-sums"></div>
+          <div id="cart-form" style="margin-top:12px">
+            <label for="o-name">Имя</label><input id="o-name" style="margin-bottom:8px" autocomplete="name">
+            <label for="o-phone">Телефон</label><input id="o-phone" type="tel" style="margin-bottom:8px" autocomplete="tel">
+            <label for="o-addr">Адрес доставки</label><input id="o-addr" style="margin-bottom:12px" autocomplete="street-address">
+            <button class="btn" id="o-btn" style="width:100%">Оформить заказ</button>
+            <div class="msg" id="o-msg"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="mobile-cart" id="mobile-cart">
+    <button class="btn" onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">Корзина · <span id="mc-count">0</span> шт · <span id="mc-total"></span></button>
+  </div>
+</main>
+
+<footer>
+  ☕ Кофейня «Зерно» · ежедневно 08:00–22:00 · Это демо-сайт
+</footer>
+
+<script>
+/* ===== НАСТРОЙКИ — меняйте здесь ===== */
+const CURRENCY = "$";            // валюта: "$", "₽", "сом." и т.д.
+const DELIVERY_FEE = 2;          // стоимость доставки
+const FREE_DELIVERY_FROM = 15;   // бесплатная доставка от суммы
+const SHOP_PHONE = "";           // номер WhatsApp без плюса, например "992900000000". Если пусто — заказ просто сохраняется
+const OPEN_HOUR = 9, CLOSE_HOUR = 21;
+
+/* ===== МЕНЮ ===== */
+const MENU = [
+  {id:1, ico:"☕", name:"Эспрессо",   desc:"Крепкий, 30 мл",          price:3},
+  {id:2, ico:"☕", name:"Американо",  desc:"Мягкий, 250 мл",          price:3.5},
+  {id:3, ico:"🥛", name:"Капучино",   desc:"Молочная пенка, 200 мл",  price:4.5},
+  {id:4, ico:"🥛", name:"Латте",      desc:"Нежный, 300 мл",          price:5},
+  {id:5, ico:"✨", name:"Флэт уайт",  desc:"Двойной эспрессо с молоком", price:5},
+  {id:6, ico:"🍫", name:"Мокка",      desc:"Кофе с шоколадом",        price:5.5},
+  {id:7, ico:"🧊", name:"Айс-латте",  desc:"Со льдом, 350 мл",        price:5.5},
+  {id:8, ico:"🍵", name:"Чай масала", desc:"Со специями и молоком",   price:4},
+  {id:9, ico:"🥐", name:"Круассан",   desc:"Свежий, с маслом",        price:3.5},
+  {id:10,ico:"🍰", name:"Чизкейк",    desc:"Классический",            price:5}
+];
+const TABLES = [
+  {id:1, seats:2, round:true},  {id:2, seats:2, round:true},
+  {id:3, seats:2, round:true},  {id:4, seats:4},
+  {id:5, seats:4},              {id:6, seats:4},
+  {id:7, seats:6},              {id:8, seats:8}
+];
+
+const $ = s => document.querySelector(s);
+const money = n => (Math.round(n*100)/100).toString().replace(/\.0+$/,"") + " " + CURRENCY;
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+
+/* ===== НАВИГАЦИЯ ===== */
+function route(){
+  const page = location.hash === "#delivery" ? "delivery" : "home";
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-"+page));
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("active", a.dataset.page === page));
+  if(page === "delivery") window.scrollTo(0,0);
+  updateMobileCart();
+}
+window.addEventListener("hashchange", route);
+
+/* ===== МЕНЮ ===== */
+function renderMenuView(){
+  $("#menu-view").innerHTML = MENU.map(m => `
+    <div class="item"><div class="ico">${m.ico}</div>
+      <div class="info"><div class="name">${m.name}</div><div class="desc">${m.desc}</div></div>
+      <div class="price">${money(m.price)}</div></div>`).join("");
+}
+function renderMenuShop(){
+  $("#menu-shop").innerHTML = MENU.map(m => `
+    <div class="item"><div class="ico">${m.ico}</div>
+      <div class="info"><div class="name">${m.name}</div><div class="desc">${m.desc}</div><div class="price">${money(m.price)}</div></div>
+      <button class="add" aria-label="Добавить ${m.name}" onclick="addToCart(${m.id})">+</button></div>`).join("");
+}
+
+/* ===== КОРЗИНА ===== */
+let cart = store.get("cart", {});
+function saveCart(){ store.set("cart", cart); renderCart(); }
+function addToCart(id){ cart[id] = (cart[id]||0) + 1; saveCart(); }
+function changeQty(id, d){ cart[id] = (cart[id]||0) + d; if(cart[id] <= 0) delete cart[id]; saveCart(); }
+function cartTotals(){
+  let count = 0, sub = 0;
+  for(const id in cart){ const m = MENU.find(x => x.id == id); if(m){ count += cart[id]; sub += m.price * cart[id]; } }
+  const fee = count === 0 ? 0 : (sub >= FREE_DELIVERY_FROM ? 0 : DELIVERY_FEE);
+  return {count, sub, fee, total: sub + fee};
+}
+function renderCart(){
+  const t = cartTotals();
+  $("#badge").textContent = t.count;
+  const lines = Object.keys(cart).map(id => {
+    const m = MENU.find(x => x.id == id);
+    return `<div class="line"><div class="n">${m.ico} ${m.name}<br><small style="color:var(--muted)">${money(m.price)}</small></div>
+      <div class="qty"><button onclick="changeQty(${id},-1)" aria-label="Меньше">−</button><b>${cart[id]}</b><button onclick="changeQty(${id},1)" aria-label="Больше">+</button></div>
+      <div class="price" style="min-width:60px;text-align:right">${money(m.price*cart[id])}</div></div>`;
+  }).join("");
+  $("#cart-lines").innerHTML = lines || `<div class="empty">Корзина пуста.<br>Добавьте что-нибудь вкусное ☕</div>`;
+  $("#cart-sums").innerHTML = t.count ? `
+    <div class="sum"><span>Товары</span><span>${money(t.sub)}</span></div>
+    <div class="sum"><span>Доставка</span><span>${t.fee ? money(t.fee) : "бесплатно"}</span></div>
+    <div class="sum total"><span>Итого</span><span>${money(t.total)}</span></div>` : "";
+  $("#o-btn").disabled = t.count === 0;
+  $("#mc-count").textContent = t.count;
+  $("#mc-total").textContent = money(t.total);
+  updateMobileCart();
+}
+function updateMobileCart(){
+  const onShop = location.hash === "#delivery";
+  $("#mobile-cart").classList.toggle("show", onShop && cartTotals().count > 0);
+}
+$("#o-btn").onclick = () => {
+  const name = $("#o-name").value.trim(), phone = $("#o-phone").value.trim(), addr = $("#o-addr").value.trim();
+  const msg = $("#o-msg"), t = cartTotals();
+  if(!t.count) return;
+  if(!name || !phone || !addr){ msg.className = "msg err"; msg.textContent = "Заполните имя, телефон и адрес."; return; }
+  const list = Object.keys(cart).map(id => { const m = MENU.find(x => x.id == id); return `${m.name} × ${cart[id]}`; }).join(", ");
+  const text = `Заказ: ${list}. Итого: ${money(t.total)}. Имя: ${name}, тел: ${phone}, адрес: ${addr}`;
+  const orders = store.get("orders", []); orders.push({text, at: new Date().toISOString()}); store.set("orders", orders);
+  cart = {}; saveCart();
+  msg.className = "msg ok"; msg.textContent = "Спасибо! Заказ принят. Мы свяжемся с вами для подтверждения.";
+  if(SHOP_PHONE) window.open("https://wa.me/" + SHOP_PHONE + "?text=" + encodeURIComponent(text), "_blank");
+};
+
+/* ===== БРОНИРОВАНИЕ ===== */
+let selected = null;
+let bookings = store.get("bookings", []);
+const pad = n => String(n).padStart(2,"0");
+function initBooking(){
+  const d = new Date(); const iso = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  $("#b-date").value = iso; $("#b-date").min = iso;
+  let opts = ""; for(let h = OPEN_HOUR; h <= CLOSE_HOUR; h++){ opts += `<option>${pad(h)}:00</option>`; if(h < CLOSE_HOUR) opts += `<option>${pad(h)}:30</option>`; }
+  $("#b-time").innerHTML = opts; $("#b-time").value = "18:00";
+  $("#b-guests").innerHTML = [1,2,3,4,5,6,7,8].map(n => `<option>${n}</option>`).join(""); $("#b-guests").value = "2";
+  ["#b-date","#b-time"].forEach(s => $(s).onchange = () => { selected = null; renderFloor(); });
+  $("#b-guests").onchange = () => { if(selected && TABLES.find(t => t.id === selected).seats < +$("#b-guests").value){ selected = null; } renderFloor(); };
+  renderFloor();
+}
+// «Занятость» для демо: часть столиков занята псевдослучайно + реальные брони из браузера
+function isTaken(tid){
+  const key = $("#b-date").value + $("#b-time").value + tid;
+  let h = 0; for(const c of key) h = (h*31 + c.charCodeAt(0)) >>> 0;
+  const fake = h % 5 === 0;
+  const real = bookings.some(b => b.date === $("#b-date").value && b.time === $("#b-time").value && b.table === tid);
+  return fake || real;
+}
+function renderFloor(){
+  const guests = +$("#b-guests").value;
+  $("#floor").innerHTML = TABLES.map(t => {
+    const taken = isTaken(t.id), small = t.seats < guests;
+    const dis = taken || small;
+    return `<button class="table ${t.round?"round":""} ${taken?"taken":""} ${selected===t.id?"sel":""}" ${dis?"disabled":""}
+      style="${small && !taken ? "opacity:.4" : ""}" onclick="pickTable(${t.id})" aria-label="Столик ${t.id}, мест ${t.seats}">
+      №${t.id}<small>${t.seats} мест</small></button>`;
+  }).join("");
+  $("#b-chosen").value = selected ? `Столик №${selected}` : "—";
+  renderMyBookings();
+}
+function pickTable(id){ selected = id; renderFloor(); }
+$("#b-btn").onclick = () => {
+  const msg = $("#b-msg"), name = $("#b-name").value.trim(), phone = $("#b-phone").value.trim();
+  if(!selected){ msg.className = "msg err"; msg.textContent = "Выберите свободный столик."; return; }
+  if(!name || !phone){ msg.className = "msg err"; msg.textContent = "Введите имя и телефон."; return; }
+  const b = {date:$("#b-date").value, time:$("#b-time").value, table:selected, name, phone, guests:+$("#b-guests").value};
+  bookings.push(b); store.set("bookings", bookings);
+  msg.className = "msg ok"; msg.textContent = `Готово! Столик №${b.table} на ${b.date} в ${b.time} забронирован на имя ${name}.`;
+  selected = null; renderFloor();
+};
+function renderMyBookings(){
+  if(!bookings.length){ $("#mybook").innerHTML = ""; return; }
+  $("#mybook").innerHTML = "<b>Ваши брони:</b><br>" + bookings.map((b,i) =>
+    `№${b.table} · ${b.date} ${b.time} · ${b.guests} гост. <a href="#" onclick="cancelBooking(${i});return false" style="color:var(--bad)">отменить</a>`).join("<br>");
+}
+function cancelBooking(i){ bookings.splice(i,1); store.set("bookings", bookings); renderFloor(); }
+
+/* ===== СТАРТ ===== */
+$("#free-from").textContent = money(FREE_DELIVERY_FROM);
+renderMenuView(); renderMenuShop(); initBooking(); renderCart(); route();
+</script>
+</body>
+</html>
